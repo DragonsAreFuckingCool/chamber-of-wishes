@@ -1,0 +1,9 @@
+- flere forskellige ønskelister
+- ændre navn på ønskeliste
+- tilføje et ønske til en ønskeliste
+- fjerne et ønske på en ønskeliste
+- slette en ønskeliste 
+- rediger ønske 
+- vis alle ønsker på en lite (view list)
+- vis alle lister 
+- rediger liste 

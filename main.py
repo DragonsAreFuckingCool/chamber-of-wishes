@@ -33,3 +33,5 @@ def createwish(wish: Wish):
 #lav. nyt endpoint der går ind på et ønske - bare get
 
 # vi laver en post der omdøber bagefter weee
+
+# noget nyt

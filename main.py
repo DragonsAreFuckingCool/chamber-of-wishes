@@ -11,6 +11,7 @@ class Wish(BaseModel):
     name: str
     url: Optional[str | None] = None
     wish_id: int
+    satus: Optional[bool | None] = None #reservation status
 
 class List(BaseModel):
     name: str
@@ -18,7 +19,7 @@ class List(BaseModel):
 
 list = List(name = 'ønskeliste', wishes = [])
 
-
+fake_wish_db = [{"wish_name": "Dragon"}, {"wish_name": "Eternal Love"}, {"wish_name": "Cake"}]
 
 @app.get("/wishes")
 def wish():
@@ -35,31 +36,48 @@ def createwish(wish: Wish):
 def get_wish(wish_id: int):
     return list.wishes[wish_id] #{"wish_id": wish_id}
 
+#i hope this works
 @app.delete("/wishes")
 def delete_wish(wish: Wish):
     list.wishes.remove(wish)
     return wish
 
-# @app.delete("/wishes/{wish_id}")
-# def delete_wish(wish_id: int):
-#     if wish_id not in wish_db:
-#         raise HTTPException(status_code=404, detail="Wish does not exist (:")
-#     removed_wish = wish_db.pop(wish_id)
-#     return {"message": f"The wish has been defenestrated {removed_wish}"}
+#update wish - i also dont understand this 
+@app.put("/wishes/{wish_id}")
+async def update_wish(wish_id: int, wish: Wish, q: str | None = None):
+    result = {"wish_id": wish_id, **wish.model_dump()}
+    if q:
+        result.update({"q": q})
+    return result
+
+#reserve wish
+@app.put("/wishes/{wish_id}")
+async def reserve_wish(wish_id: int):
+    for wish in list.wishes:
+        if wish.wish_id == wish_id:
+            if wish.satus == True:
+                return {"message": f"This wish has already been reserves *side-eye"}
+            else:
+                wish.satus = True
+                return {"message": f"Wish has been reserves *exitement noices"}
+
+#i dont understand this - it is just from the fastAPI website 
+@app.get("/wishes/")
+async def read_wishes(q: str | None = None):
+    results = {"wishes": [{"wish_id": "Foo"}, {"wish_id": "Bar"}]}
+    if q:
+        results.update({"q": q})
+    return results
+
+#tried to delete from DB 
+@app.delete("/wishes/{wish_id}")
+def delete_wish_from_db(wish_id: int):
+    if wish_id not in fake_wish_db:
+        raise HTTPException(status_code=404, detail="Wish does not exist (:")
+    removed_wish = fake_wish_db.pop(wish_id)
+    return {"message": f"The wish has been defenestrated {removed_wish}"}
 
 
-# @app.put("/items/{item_id}")
-# async def update_item(
-#     item_id: Annotated[int, Path(title="The ID of the item to get", ge=0, le=1000)],
-#     q: str | None = None,
-#     item: Item | None = None,
-# ):
-#     results = {"item_id": item_id}
-#     if q:
-#         results.update({"q": q})
-#     if item:
-#         results.update({"item": item})
-#     return results
 
 
 

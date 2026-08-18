@@ -17,9 +17,13 @@ class List(BaseModel):
     name: str
     wishes: list[Wish]
 
+#these are hardcoded for testing
 list = List(name = 'ønskeliste', wishes = [])
 
 fake_wish_db = [{"wish_name": "Dragon"}, {"wish_name": "Eternal Love"}, {"wish_name": "Cake"}]
+
+
+
 
 @app.get("/wishes")
 def wish():
@@ -34,7 +38,9 @@ def createwish(wish: Wish):
 #lav. nyt endpoint der går ind på et ønske - bare get
 @app.get("/wishes/{wish_id}")
 def get_wish(wish_id: int):
-    return list.wishes[wish_id] #{"wish_id": wish_id}
+    for w in list.wishes:
+        if w.wish_id == wish_id:
+            return w
 
 #i hope this works
 @app.delete("/wishes")
@@ -43,12 +49,12 @@ def delete_wish(wish: Wish):
     return wish
 
 #update wish - i also dont understand this 
-@app.put("/wishes/{wish_id}")
-async def update_wish(wish_id: int, wish: Wish, q: str | None = None):
-    result = {"wish_id": wish_id, **wish.model_dump()}
-    if q:
-        result.update({"q": q})
-    return result
+# @app.put("/wishes/{wish_id}")
+# async def update_wish(wish_id: int, wish: Wish, q: str | None = None):
+#     result = {"wish_id": wish_id, **wish.model_dump()}
+#     if q:
+#         result.update({"q": q})
+#     return result
 
 #reserve wish
 @app.put("/wishes/{wish_id}")
@@ -61,6 +67,11 @@ async def reserve_wish(wish_id: int):
                 wish.satus = True
                 return {"message": f"Wish has been reserves *exitement noices"}
 
+
+
+
+
+
 #i dont understand this - it is just from the fastAPI website 
 @app.get("/wishes/")
 async def read_wishes(q: str | None = None):
@@ -72,7 +83,7 @@ async def read_wishes(q: str | None = None):
 #tried to delete from DB 
 @app.delete("/wishes/{wish_id}")
 def delete_wish_from_db(wish_id: int):
-    if wish_id not in fake_wish_db:
+    if wish_id not in fake_wish_db: # the is no id's in the database but we fix this later bois
         raise HTTPException(status_code=404, detail="Wish does not exist (:")
     removed_wish = fake_wish_db.pop(wish_id)
     return {"message": f"The wish has been defenestrated {removed_wish}"}
